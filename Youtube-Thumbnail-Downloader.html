@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Thumbnail Downloader by BKPKVIDEO</title>
+    <meta name="description" content="Download high-quality YouTube thumbnails from single videos or entire playlists. Generate ZIP files with folders and text files easily.">
+    <meta name="keywords" content="youtube thumbnail downloader, download playlist thumbnails, youtube thumbnail zip, hd youtube thumbnail, bkpkvideo tools">
+    <meta name="author" content="BKPKVIDEO">
+    
+    <!-- Open Graph / Social Meta Tags -->
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="YouTube Thumbnail Downloader - BKPKVIDEO Tools" />
+    <meta property="og:description" content="Download high-quality YouTube thumbnails from single videos or entire playlists in bulk." />
+    <meta property="og:url" content="https://www.bkpkvideo.com/tools/youtube-thumbnail-downloader/" />
+    <meta property="og:site_name" content="BKPK VIDEO" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@BKPKVIDEO" />
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                    },
+                    colors: {
+                        youtube: '#FF0000',
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- FontAwesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- Google Fonts -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+    </style>
+
+    <!-- JSZip Library for Zipping Files -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+    <style>
+        body, html {
+            height: 100%;
+            margin: 0;
+            overflow-x: hidden;
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Subtle mesh gradient background */
+        body {
+            background-color: #f3f4f6;
+            background-image: 
+                radial-gradient(at 0% 0%, hsla(253,16%,7%,0.03) 0, transparent 50%), 
+                radial-gradient(at 50% 0%, hsla(225,39%,30%,0.03) 0, transparent 50%), 
+                radial-gradient(at 100% 0%, hsla(339,49%,30%,0.03) 0, transparent 50%);
+            transition: background-color 0.3s ease;
+        }
+
+        body.dark {
+            background-color: #111827;
+            background-image: 
+                radial-gradient(at 0% 0%, hsla(253,100%,50%,0.1) 0, transparent 50%), 
+                radial-gradient(at 50% 0%, hsla(225,100%,50%,0.1) 0, transparent 50%), 
+                radial-gradient(at 100% 0%, hsla(339,100%,50%,0.1) 0, transparent 50%);
+        }
+
+        /* Apple Glass Aesthetic */
+        .apple-glass {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(25px) saturate(190%);
+            -webkit-backdrop-filter: blur(25px) saturate(190%);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        .dark .apple-glass {
+            background: rgba(30, 30, 35, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Input Pods */
+        .input-pod {
+            background: rgba(0, 0, 0, 0.04);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .dark .input-pod {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .input-pod:focus-within {
+            background: rgba(0, 0, 0, 0.07);
+            box-shadow: inset 0 0 0 2px rgba(0, 122, 255, 0.5);
+        }
+
+        .dark .input-pod:focus-within {
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: inset 0 0 0 2px rgba(10, 132, 255, 0.5);
+        }
+
+        /* Primary Button */
+        .nav-btn-main {
+            background: #007AFF;
+            box-shadow: 0 4px 15px rgba(0, 122, 255, 0.35);
+            color: white;
+            transition: all 0.2s ease;
+        }
+
+        .nav-btn-main:hover {
+            opacity: 0.9;
+            transform: scale(0.98);
+        }
+        
+        .nav-btn-main:disabled {
+            background: #a1a1aa;
+            box-shadow: none;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Secondary Buttons */
+        .btn-secondary {
+            transition: all 0.2s ease;
+        }
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .btn-secondary:active {
+            transform: scale(0.98);
+        }
+
+        /* Custom Scrollbar */
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.15); border-radius: 10px; }
+        .dark .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); }
+
+        /* Loader Animation */
+        .loader {
+            border: 3px solid rgba(255,255,255,0.3);
+            border-top: 3px solid white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Modal Animation */
+        .modal-enter {
+            opacity: 1 !important;
+            pointer-events: auto !important;
+        }
+        .modal-enter .modal-content {
+            transform: scale(1) !important;
+        }
+
+        /* Progress Bar */
+        .progress-bar-container {
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 9999px;
+            overflow: hidden;
+            height: 12px;
+            margin-top: 15px;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            background-color: #3b82f6;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body class="text-gray-900 dark:text-gray-100 transition-colors duration-300">
+
+    <!-- Header / Navbar -->
+    <header class="w-full p-4 md:px-8 md:py-5 apple-glass fixed top-0 z-50 flex items-center justify-between shadow-sm">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-[12px] bg-red-600 flex items-center justify-center text-white shadow-lg shadow-red-600/30">
+                <i class="fas fa-images text-xl"></i>
+            </div>
+            <div>
+                <h1 class="text-lg md:text-xl font-extrabold tracking-tight leading-tight">Thumbnail Downloader</h1>
+                <p class="text-[10px] md:text-xs font-bold text-gray-500 uppercase tracking-widest">by BKPKVIDEO</p>
+            </div>
+        </div>
+        <div>
+            <button id="themeBtn" onclick="toggleTheme()" class="w-10 h-10 rounded-full flex items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-black/5 dark:hover:bg-white/10 transition-colors" title="Toggle Theme">
+                <i class="fas fa-moon"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="w-full max-w-5xl mx-auto pt-28 pb-20 px-4 md:px-0 flex flex-col gap-6 relative z-10 min-h-screen">
+        
+        <!-- Input Section -->
+        <div class="apple-glass rounded-[24px] shadow-2xl p-6 md:p-8 flex flex-col gap-6">
+            <div class="text-center space-y-2">
+                <h2 class="text-2xl md:text-3xl font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-red-600 to-orange-500 dark:from-red-400 dark:to-orange-400">HD Thumbnail Downloader</h2>
+                <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Enter a single YouTube video link or an entire Playlist link to fetch HD thumbnails.</p>
+            </div>
+
+            <div class="flex flex-col gap-4">
+                <div class="input-pod flex-1 flex flex-col px-4 py-3 rounded-[16px]">
+                    <div class="flex items-center mb-2">
+                        <i class="fas fa-link text-red-500 mr-2 text-sm"></i>
+                        <span class="text-xs font-bold text-gray-500 uppercase tracking-wider">Video or Playlist URL</span>
+                    </div>
+                    <div class="flex items-center">
+                        <input type="text" id="ytUrlInput" placeholder="https://www.youtube.com/watch?v=... OR list=..." 
+                               class="w-full bg-transparent py-2 text-[16px] outline-none font-semibold text-gray-800 dark:text-white placeholder-gray-400">
+                        <button onclick="clearInput()" class="text-gray-400 hover:text-red-500 transition-colors px-2" title="Clear Input">
+                            <i class="fas fa-times-circle"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button id="fetchBtn" onclick="fetchData()" class="nav-btn-main w-full md:w-auto self-center px-10 py-4 rounded-[16px] text-sm font-bold flex items-center justify-center gap-2 mt-2">
+                    <i class="fas fa-search"></i> <span>Fetch Thumbnails</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Single Video Result Section -->
+        <div id="singleResultContainer" class="hidden flex-col gap-6 animate-fade-in">
+            <div class="apple-glass rounded-[24px] shadow-2xl p-6 md:p-8 flex flex-col md:flex-row gap-8 items-center">
+                <div class="w-full md:w-1/2 relative group rounded-[16px] overflow-hidden shadow-lg border border-neutral-200 dark:border-neutral-700">
+                    <img id="singleThumbImage" src="" alt="Video Thumbnail" class="w-full h-auto object-cover aspect-video bg-gray-200 dark:bg-gray-800">
+                    <div class="absolute top-3 left-3 bg-black/60 backdrop-blur-md text-white text-xs font-bold px-3 py-1 rounded-full">HD 1080p/720p</div>
+                </div>
+                
+                <div class="w-full md:w-1/2 flex flex-col gap-4">
+                    <h3 id="singleVideoTitle" class="text-xl font-extrabold text-gray-900 dark:text-white line-clamp-3">Video Title</h3>
+                    <p id="singleVideoUploader" class="text-sm font-medium text-gray-500 flex items-center gap-2">
+                        <i class="fas fa-user-circle"></i> <span id="singleVideoUploaderName">Channel Name</span>
+                    </p>
+                    
+                    <div class="mt-4">
+                        <button onclick="downloadSingleImage()" class="btn-secondary w-full bg-red-500 hover:bg-red-600 text-white px-6 py-4 rounded-[14px] text-sm font-bold shadow-lg shadow-red-500/30 flex items-center justify-center gap-2">
+                            <i class="fas fa-download"></i> Download HD Thumbnail
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Playlist Result Section -->
+        <div id="playlistResultContainer" class="hidden flex-col gap-6 animate-fade-in">
+            
+            <div class="apple-glass rounded-[24px] shadow-xl p-6 flex flex-col md:flex-row gap-6 items-center justify-between border-l-4 border-l-blue-500">
+                <div class="flex-1">
+                    <h3 id="playlistTitle" class="text-xl font-bold text-gray-900 dark:text-white">Playlist Title</h3>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mt-1 font-medium flex items-center gap-2">
+                        <i class="fas fa-list-ul"></i> Total Videos Found: <span id="playlistCount" class="font-extrabold text-blue-500">0</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Download Options -->
+            <div class="apple-glass rounded-[24px] shadow-2xl p-6 md:p-8">
+                <h3 class="text-lg font-extrabold mb-6 flex items-center gap-2">
+                    <i class="fas fa-file-zipper text-blue-500"></i> Bulk Download Options
+                </h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Option 1 -->
+                    <div class="bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-200 dark:border-neutral-700 rounded-[20px] p-6 flex flex-col justify-between hover:border-blue-500 dark:hover:border-blue-500 transition-colors">
+                        <div>
+                            <div class="w-12 h-12 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-500 flex items-center justify-center text-xl mb-4">
+                                <i class="fas fa-images"></i>
+                            </div>
+                            <h4 class="text-lg font-bold text-gray-900 dark:text-white mb-2">Option 1: Images Only ZIP</h4>
+                            <p class="text-sm text-gray-500 mb-6">Creates a ZIP file containing only the HD thumbnail images of all videos in the playlist.</p>
+                        </div>
+                        <button onclick="startPlaylistDownload('images')" class="btn-secondary w-full bg-blue-500 hover:bg-blue-600 text-white px-4 py-3 rounded-[12px] text-sm font-bold shadow-md shadow-blue-500/20 flex items-center justify-center gap-2">
+                            <i class="fas fa-download"></i> Download Images ZIP
+                        </button>
+                    </div>
+
+                    <!-- Option 2 -->
+                    <div class="bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-200 dark:border-neutral-700 rounded-[20px] p-6 flex flex-col justify-between hover:border-purple-500 dark:hover:border-purple-500 transition-colors">
+                        <div>
+                            <div class="w-12 h-12 rounded-full bg-purple-100 dark:bg-purple-900/30 text-purple-500 flex items-center justify-center text-xl mb-4">
+                                <i class="fas fa-folder-tree"></i>
+                            </div>
+                            <h4 class="text-lg font-bold text-gray-900 dark:text-white mb-2">Option 2: Folders + Text ZIP</h4>
+                            <p class="text-sm text-gray-500 mb-6">Creates a ZIP where each video gets its own folder containing the Thumbnail AND a .txt file with its title & link.</p>
+                        </div>
+                        <button onclick="startPlaylistDownload('folders')" class="btn-secondary w-full bg-purple-500 hover:bg-purple-600 text-white px-4 py-3 rounded-[12px] text-sm font-bold shadow-md shadow-purple-500/20 flex items-center justify-center gap-2">
+                            <i class="fas fa-download"></i> Download Folders ZIP
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Visual Preview Grid -->
+            <div class="apple-glass rounded-[24px] shadow-2xl p-6 md:p-8">
+                <h3 class="text-lg font-extrabold mb-4 flex items-center gap-2">
+                    <i class="fas fa-eye text-gray-400"></i> Visual Preview
+                </h3>
+                <div id="playlistThumbGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 max-h-[400px] overflow-y-auto custom-scrollbar pr-2">
+                    <!-- Thumbnails will be injected here -->
+                </div>
+            </div>
+            
+        </div>
+    </main>
+
+    <!-- Footer Watermark -->
+    <footer class="w-full text-center pb-8 pt-2 text-sm font-bold text-gray-400 dark:text-gray-500 relative z-10 transition-colors duration-300">
+        Made with <i class="fas fa-heart text-red-500 mx-1 animate-pulse"></i> by Banti Kumar
+    </footer>
+
+    <!-- Alert Modal -->
+    <div id="alertModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300">
+        <div class="modal-content apple-glass rounded-[24px] shadow-2xl w-[90%] max-w-sm p-6 transform scale-95 transition-transform duration-300 text-center">
+            <i class="fas fa-exclamation-circle text-4xl text-blue-500 mb-4" id="alertIcon"></i>
+            <h2 class="text-xl font-extrabold mb-2 text-gray-900 dark:text-white" id="alertTitle">Notice</h2>
+            <p id="alertMessage" class="text-sm font-medium text-gray-600 dark:text-gray-300 mb-6"></p>
+            <button onclick="closeModal('alertModal')" class="w-full nav-btn-main py-3 rounded-[14px] text-sm font-bold">OK</button>
+        </div>
+    </div>
+
+    <!-- Processing/Downloading Modal -->
+    <div id="loadingModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-md opacity-0 pointer-events-none transition-opacity duration-300">
+        <div class="flex flex-col items-center gap-4 w-[90%] max-w-md bg-white/10 p-8 rounded-[24px] border border-white/20 apple-glass dark:bg-black/50">
+            <div class="loader w-12 h-12 border-4"></div>
+            <h2 class="text-white font-extrabold text-xl mt-2" id="loadingTitle">Processing...</h2>
+            <p class="text-gray-300 font-medium text-sm text-center" id="loadingText">Please wait while we fetch the data.</p>
+            
+            <div id="progressContainer" class="w-full hidden">
+                <div class="progress-bar-container">
+                    <div id="progressBarFill" class="progress-bar-fill"></div>
+                </div>
+                <p class="text-white font-bold text-xs mt-2 text-right" id="progressPercentage">0%</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const ytUrlInput = document.getElementById('ytUrlInput');
+        const fetchBtn = document.getElementById('fetchBtn');
+        
+        const singleResultContainer = document.getElementById('singleResultContainer');
+        const singleThumbImage = document.getElementById('singleThumbImage');
+        const singleVideoTitle = document.getElementById('singleVideoTitle');
+        const singleVideoUploaderName = document.getElementById('singleVideoUploaderName');
+        
+        const playlistResultContainer = document.getElementById('playlistResultContainer');
+        const playlistTitle = document.getElementById('playlistTitle');
+        const playlistCount = document.getElementById('playlistCount');
+        const playlistThumbGrid = document.getElementById('playlistThumbGrid');
+
+        // State
+        let currentSingleVideo = null;
+        let currentPlaylistVideos = [];
+        let currentPlaylistName = "YouTube_Playlist";
+
+        // Initialization
+        window.onload = () => {
+            applyStoredTheme();
+            ytUrlInput.addEventListener('keypress', function (e) {
+                if (e.key === 'Enter') fetchData();
+            });
+        };
+
+        /* --- THEME LOGIC --- */
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+            document.body.classList.toggle('dark');
+            const isDark = document.documentElement.classList.contains('dark');
+            localStorage.setItem('appleToolTheme', isDark ? 'dark' : 'light');
+            document.getElementById('themeBtn').innerHTML = isDark ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+        }
+
+        function applyStoredTheme() {
+            if (localStorage.getItem('appleToolTheme') === 'dark') {
+                document.documentElement.classList.add('dark');
+                document.body.classList.add('dark');
+                document.getElementById('themeBtn').innerHTML = '<i class="fas fa-sun"></i>';
+            }
+        }
+
+        /* --- UTILS & MODALS --- */
+        function clearInput() {
+            ytUrlInput.value = '';
+            ytUrlInput.focus();
+        }
+
+        async function pasteFromClipboard() {
+            try {
+                const text = await navigator.clipboard.readText();
+                ytUrlInput.value = text;
+            } catch (err) {
+                showAlert("Clipboard access denied.", "Error", "fa-times-circle text-red-500");
+            }
+        }
+
+        function openModal(id) { document.getElementById(id).classList.add('modal-enter'); }
+        function closeModal(id) { document.getElementById(id).classList.remove('modal-enter'); }
+
+        function showAlert(msg, title = "Notice", iconClass = "fa-exclamation-circle text-blue-500") {
+            document.getElementById('alertTitle').textContent = title;
+            document.getElementById('alertMessage').textContent = msg;
+            document.getElementById('alertIcon').className = `fas ${iconClass} text-4xl mb-4`;
+            openModal('alertModal');
+        }
+
+        function setFetchLoading(isLoading) {
+            if (isLoading) {
+                fetchBtn.disabled = true;
+                fetchBtn.innerHTML = `<div class="loader"></div> <span>Analyzing Link...</span>`;
+            } else {
+                fetchBtn.disabled = false;
+                fetchBtn.innerHTML = `<i class="fas fa-search"></i> <span>Fetch Thumbnails</span>`;
+            }
+        }
+
+        function showLoadingOverlay(title, text, showProgress = false) {
+            const modal = document.getElementById('loadingModal');
+            document.getElementById('loadingTitle').innerText = title;
+            document.getElementById('loadingText').innerText = text;
+            
+            const pContainer = document.getElementById('progressContainer');
+            if (showProgress) {
+                pContainer.classList.remove('hidden');
+                document.getElementById('progressBarFill').style.width = '0%';
+                document.getElementById('progressPercentage').innerText = '0%';
+            } else {
+                pContainer.classList.add('hidden');
+            }
+            
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+        }
+
+        function updateProgress(percent, text) {
+            document.getElementById('progressBarFill').style.width = `${percent}%`;
+            document.getElementById('progressPercentage').innerText = `${Math.round(percent)}%`;
+            if(text) document.getElementById('loadingText').innerText = text;
+        }
+
+        function hideLoadingOverlay() {
+            document.getElementById('loadingModal').classList.add('opacity-0', 'pointer-events-none');
+        }
+
+        function sanitizeFilename(name) {
+            return name.replace(/[\\/:*?"<>|]/g, '_').trim() || "video";
+        }
+
+        /* --- ADVANCED API & SCRAPING LOGIC --- */
+
+        function analyzeUrl(url) {
+            let isPlaylist = false;
+            let id = null;
+
+            // Ensure we properly capture list ID even with complex URLs
+            const listMatch = url.match(/[?&]list=([a-zA-Z0-9_-]+)/);
+            if (listMatch) {
+                isPlaylist = true;
+                id = listMatch[1];
+            } else {
+                const vidMatch = url.match(/(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([a-zA-Z0-9_-]{11})/i);
+                if (vidMatch) {
+                    id = vidMatch[1];
+                }
+            }
+            return { isPlaylist, id };
+        }
+
+        // Multi-Layer Fallback Approach for Playlist Info
+        async function getPlaylistInfoRobust(playlistId) {
+            
+            // Strategy 1: Lemnoslife API (Free Unofficial YouTube API Wrapper - Very Reliable)
+            try {
+                let allVids = [];
+                let pTitle = "YouTube Playlist";
+                
+                // Get Playlist Title
+                const titleRes = await fetch(`https://yt.lemnoslife.com/noKey/playlists?part=snippet&id=${playlistId}`);
+                if (titleRes.ok) {
+                    const titleData = await titleRes.json();
+                    if (titleData.items && titleData.items[0]) {
+                        pTitle = titleData.items[0].snippet.title;
+                    }
+                }
+
+                // Get Playlist Videos
+                let nextPageToken = "";
+                let page = 0;
+                do {
+                    page++;
+                    document.getElementById('loadingText').innerText = `Fetching page ${page} of playlist via Primary API...`;
+                    
+                    const url = `https://yt.lemnoslife.com/noKey/playlistItems?part=snippet&playlistId=${playlistId}&maxResults=50${nextPageToken ? '&pageToken='+nextPageToken : ''}`;
+                    const res = await fetch(url);
+                    
+                    if (!res.ok) throw new Error("Lemnos API failed");
+                    
+                    const data = await res.json();
+                    if (data.items) {
+                        data.items.forEach(item => {
+                            if (item.snippet && item.snippet.resourceId && item.snippet.resourceId.videoId) {
+                                allVids.push({
+                                    id: item.snippet.resourceId.videoId,
+                                    title: item.snippet.title,
+                                    uploader: item.snippet.videoOwnerChannelTitle || "YouTube"
+                                });
+                            }
+                        });
+                    }
+                    nextPageToken = data.nextPageToken;
+                } while (nextPageToken && page < 20); // Protect against infinite loops (max 1000 items)
+
+                if (allVids.length > 0) return { title: pTitle, videos: allVids };
+            } catch(e) {
+                console.warn("Strategy 1 (Lemnos) failed", e);
+            }
+
+            // Strategy 2: Piped APIs (Fallback)
+            const pipedInstances = [
+                'https://pipedapi.kavin.rocks', 
+                'https://api.piped.projectsegfau.lt'
+            ];
+            
+            for (let instance of pipedInstances) {
+                try {
+                    let allVids = [];
+                    let pTitle = "YouTube Playlist";
+                    let nextPageToken = "";
+                    let isFirst = true;
+
+                    do {
+                        const url = isFirst ? `${instance}/playlists/${playlistId}` : `${instance}/playlists/${playlistId}?nextpage=${nextPageToken}`;
+                        const res = await fetch(url);
+                        if (!res.ok) throw new Error("Piped API failed");
+                        const data = await res.json();
+                        
+                        if (isFirst && data.name) pTitle = data.name;
+                        if (data.relatedStreams) {
+                            data.relatedStreams.forEach(v => {
+                                if (v.url) {
+                                    const vidId = v.url.split('v=')[1]?.split('&')[0];
+                                    if(vidId) allVids.push({ id: vidId, title: v.title, uploader: v.uploaderName });
+                                }
+                            });
+                        }
+                        nextPageToken = data.nextpage;
+                        isFirst = false;
+                    } while (nextPageToken);
+
+                    if (allVids.length > 0) return { title: pTitle, videos: allVids };
+                } catch(e) {
+                    console.warn(`Strategy 2 (${instance}) failed`, e);
+                }
+            }
+
+            // Strategy 3: Direct Proxy Scraping (Last Resort)
+            const proxies = [
+                `https://corsproxy.io/?https://www.youtube.com/playlist?list=${playlistId}`,
+                `https://api.codetabs.com/v1/proxy/?quest=https://www.youtube.com/playlist?list=${playlistId}`,
+                `https://api.allorigins.win/get?url=${encodeURIComponent('https://www.youtube.com/playlist?list=' + playlistId)}`
+            ];
+
+            for (let proxy of proxies) {
+                try {
+                    const res = await fetch(proxy);
+                    if (!res.ok) continue;
+                    
+                    let html = '';
+                    if (proxy.includes('allorigins')) {
+                        const json = await res.json();
+                        html = json.contents;
+                    } else {
+                        html = await res.text();
+                    }
+
+                    // Robust Regex for ytInitialData
+                    let scriptMatch = html.match(/var ytInitialData = (\{.*?\});<\/script>/) || html.match(/window\["ytInitialData"\] = (\{.*?\});/);
+                    if (!scriptMatch) continue;
+
+                    const ytData = JSON.parse(scriptMatch[1]);
+                    let pTitle = ytData?.metadata?.playlistMetadataRenderer?.title || "YouTube Playlist";
+                    let allVids = [];
+
+                    const tabs = ytData?.contents?.twoColumnBrowseResultsRenderer?.tabs;
+                    const contents = tabs?.[0]?.tabRenderer?.content?.sectionListRenderer?.contents?.[0]?.itemSectionRenderer?.contents?.[0]?.playlistVideoListRenderer?.contents;
+
+                    if (contents) {
+                        contents.forEach(item => {
+                            if (item.playlistVideoRenderer) {
+                                const vid = item.playlistVideoRenderer;
+                                allVids.push({
+                                    id: vid.videoId,
+                                    title: vid.title?.runs?.[0]?.text || "Video",
+                                    uploader: vid.shortBylineText?.runs?.[0]?.text || "YouTube"
+                                });
+                            }
+                        });
+                    }
+
+                    if (allVids.length > 0) return { title: pTitle, videos: allVids };
+                } catch(e) {
+                    console.warn(`Strategy 3 Scraping failed`, e);
+                }
+            }
+
+            throw new Error("Unable to fetch playlist data. Network issue or blocked by YouTube.");
+        }
+
+        // Multi-Layer Fallback Approach for Single Video Info
+        async function getSingleVideoInfoRobust(videoId) {
+            // Strategy 1: Lemnoslife
+            try {
+                const res = await fetch(`https://yt.lemnoslife.com/noKey/videos?part=snippet&id=${videoId}`);
+                if(res.ok) {
+                    const data = await res.json();
+                    if(data.items && data.items.length > 0) {
+                        return {
+                            title: data.items[0].snippet.title,
+                            uploader: data.items[0].snippet.channelTitle
+                        };
+                    }
+                }
+            } catch(e) {}
+
+            // Strategy 2: oEmbed via Proxy
+            const oembedUrl = `https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${videoId}&format=json`;
+            const proxies = [
+                `https://corsproxy.io/?${encodeURIComponent(oembedUrl)}`,
+                `https://api.allorigins.win/get?url=${encodeURIComponent(oembedUrl)}`,
+                `https://api.codetabs.com/v1/proxy/?quest=${encodeURIComponent(oembedUrl)}`
+            ];
+            
+            for (let proxy of proxies) {
+                try {
+                    const res = await fetch(proxy);
+                    if (res.ok) {
+                        let data = proxy.includes('allorigins') ? JSON.parse((await res.json()).contents) : await res.json();
+                        return { title: data.title, uploader: data.author_name };
+                    }
+                } catch(e) {}
+            }
+            
+            return { title: "YouTube Video", uploader: "YouTube Channel" };
+        }
+
+        // Main Interaction Handler
+        async function fetchData() {
+            const url = ytUrlInput.value.trim();
+            if (!url) return showAlert("Please enter a valid YouTube URL.");
+
+            const analysis = analyzeUrl(url);
+            if (!analysis.id) return showAlert("Invalid URL. Please check the link and try again.", "Error", "fa-times-circle text-red-500");
+
+            setFetchLoading(true);
+            singleResultContainer.classList.add('hidden');
+            singleResultContainer.classList.remove('flex');
+            playlistResultContainer.classList.add('hidden');
+            playlistResultContainer.classList.remove('flex');
+
+            try {
+                if (analysis.isPlaylist) {
+                    await handlePlaylist(analysis.id);
+                } else {
+                    await handleSingleVideo(analysis.id);
+                }
+            } catch (error) {
+                console.error(error);
+                showAlert("Failed to fetch data. Ensure the playlist is public, or try again later.", "Error", "fa-exclamation-triangle text-red-500");
+            } finally {
+                setFetchLoading(false);
+            }
+        }
+
+        // Single Video Flow
+        async function handleSingleVideo(videoId) {
+            showLoadingOverlay("Locating Video...", "Fetching video details securely.");
+            
+            try {
+                const info = await getSingleVideoInfoRobust(videoId);
+                
+                currentSingleVideo = {
+                    id: videoId,
+                    title: info.title,
+                    uploader: info.uploader,
+                    thumbnail: `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`
+                };
+
+                singleThumbImage.src = currentSingleVideo.thumbnail;
+                
+                // Fallback for missing maxresdefault
+                singleThumbImage.onerror = function() {
+                    this.onerror = null;
+                    this.src = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
+                    currentSingleVideo.thumbnail = this.src;
+                };
+
+                singleVideoTitle.textContent = currentSingleVideo.title;
+                singleVideoUploaderName.textContent = currentSingleVideo.uploader;
+
+                singleResultContainer.classList.remove('hidden');
+                singleResultContainer.classList.add('flex');
+                
+            } finally {
+                hideLoadingOverlay();
+            }
+        }
+
+        // Playlist Flow
+        async function handlePlaylist(playlistId) {
+            showLoadingOverlay("Fetching Playlist...", "Connecting to primary data source. Please wait.");
+            
+            try {
+                // Using new robust multi-layered fetcher
+                const data = await getPlaylistInfoRobust(playlistId);
+
+                currentPlaylistVideos = data.videos.map(v => {
+                    return {
+                        id: v.id,
+                        title: v.title || "Video",
+                        uploader: v.uploader || "YouTube",
+                        url: `https://www.youtube.com/watch?v=${v.id}`
+                    };
+                });
+
+                currentPlaylistName = sanitizeFilename(data.title);
+
+                playlistTitle.textContent = data.title;
+                playlistCount.textContent = currentPlaylistVideos.length;
+                
+                // Render Visual Grid
+                playlistThumbGrid.innerHTML = '';
+                const previewLimit = Math.min(currentPlaylistVideos.length, 50);
+                for(let i = 0; i < previewLimit; i++) {
+                    const vid = currentPlaylistVideos[i];
+                    const img = document.createElement('img');
+                    img.src = `https://img.youtube.com/vi/${vid.id}/maxresdefault.jpg`;
+                    img.className = "w-full aspect-video object-cover rounded-[8px] bg-neutral-200 dark:bg-neutral-800 shadow-sm";
+                    img.onerror = function() {
+                        this.onerror = null;
+                        this.src = `https://img.youtube.com/vi/${vid.id}/hqdefault.jpg`;
+                    };
+                    playlistThumbGrid.appendChild(img);
+                }
+
+                playlistResultContainer.classList.remove('hidden');
+                playlistResultContainer.classList.add('flex');
+
+            } finally {
+                hideLoadingOverlay();
+            }
+        }
+
+        /* --- DOWNLOADING & ZIPPING LOGIC --- */
+
+        // Reliable Image Fetcher utilizing wsrv.nl proxy (from user's HTML tool)
+        async function fetchImageBlobWithFallback(videoId) {
+            const urlsToTry = [
+                `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`,
+                `https://img.youtube.com/vi/${videoId}/sddefault.jpg`,
+                `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`
+            ];
+
+            // 1. Try premium proxy wsrv.nl first (super fast and bypasses CORS)
+            for (let url of urlsToTry) {
+                const proxyUrl = `https://wsrv.nl/?url=${encodeURIComponent(url)}`;
+                try {
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), 6000);
+                    const response = await fetch(proxyUrl, { signal: controller.signal });
+                    clearTimeout(timeoutId);
+
+                    if (response.ok) {
+                        const blob = await response.blob();
+                        // Ignore tiny 404 images from YouTube
+                        if (blob.size > 3000) {
+                            return blob;
+                        }
+                    }
+                } catch (error) {
+                    // Ignore and try next
+                }
+            }
+
+            // 2. Fallback to allorigins
+            for (let url of urlsToTry) {
+                try {
+                    const fallbackUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`;
+                    const res = await fetch(fallbackUrl);
+                    if(res.ok) {
+                        const blob = await res.blob();
+                        if (blob.size > 3000) return blob;
+                    }
+                } catch(e) {}
+            }
+
+            throw new Error("Unable to fetch image blob");
+        }
+
+        // Single Download Action
+        async function downloadSingleImage() {
+            if (!currentSingleVideo) return;
+            
+            showLoadingOverlay("Downloading...", "Fetching High-Res Image Blob...");
+            try {
+                const blob = await fetchImageBlobWithFallback(currentSingleVideo.id);
+                const safeName = sanitizeFilename(currentSingleVideo.title) + ".jpg";
+                
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = safeName;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+            } catch (err) {
+                console.error(err);
+                showAlert("Failed to download image. Please check your connection.", "Download Error");
+            } finally {
+                hideLoadingOverlay();
+            }
+        }
+
+        // Bulk ZIP Download Action
+        async function startPlaylistDownload(type) {
+            if (currentPlaylistVideos.length === 0) return;
+
+            showLoadingOverlay("Creating ZIP Archive", "Starting download process...", true);
+            const zip = new JSZip();
+            let successCount = 0;
+            let failCount = 0;
+
+            const total = currentPlaylistVideos.length;
+
+            try {
+                for (let i = 0; i < total; i++) {
+                    const vid = currentPlaylistVideos[i];
+                    const safeTitle = sanitizeFilename(vid.title);
+                    
+                    updateProgress((i / total) * 100, `Downloading image ${i + 1} of ${total}...`);
+
+                    try {
+                        const blob = await fetchImageBlobWithFallback(vid.id);
+                        
+                        if (type === 'images') {
+                            const prefix = String(i + 1).padStart(3, '0');
+                            zip.file(`${prefix}_${safeTitle}.jpg`, blob);
+                        } else if (type === 'folders') {
+                            const prefix = String(i + 1).padStart(3, '0');
+                            const folderName = `${prefix}_${safeTitle}`;
+                            const folder = zip.folder(folderName);
+                            
+                            folder.file(`${safeTitle}.jpg`, blob);
+                            
+                            const textContent = `Title: ${vid.title}\nChannel: ${vid.uploader}\nVideo Link: ${vid.url}\n\nDownloaded via BKPKVIDEO Tools.`;
+                            folder.file(`info.txt`, textContent);
+                        }
+                        successCount++;
+                    } catch(e) {
+                        console.warn(`Failed for video ${vid.id}`);
+                        failCount++;
+                    }
+                }
+
+                updateProgress(100, "Generating ZIP File. Please wait, this may take a moment...");
+                
+                const zipBlob = await zip.generateAsync({ type: "blob" });
+                
+                const url = URL.createObjectURL(zipBlob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${currentPlaylistName}_Thumbnails.zip`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+
+                hideLoadingOverlay();
+                
+                if (failCount > 0) {
+                    setTimeout(() => showAlert(`Download Complete! Successfully processed ${successCount} images. Failed to fetch ${failCount} images due to network restrictions.`, "Success with Warnings", "fa-check-circle text-green-500"), 500);
+                } else {
+                    setTimeout(() => showAlert(`Download Complete! All ${successCount} thumbnails successfully zipped.`, "Success", "fa-check-circle text-green-500"), 500);
+                }
+
+            } catch (err) {
+                console.error(err);
+                hideLoadingOverlay();
+                showAlert("A critical error occurred while creating the ZIP file.", "ZIP Error", "fa-times-circle text-red-500");
+            }
+        }
+
+    </script>
+</body>
+</html>
